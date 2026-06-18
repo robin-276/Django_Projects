@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Login | EduPortal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'); body { font-family: 'Poppins', sans-serif; }</style>
+</head>
+<body class="bg-emerald-50 flex items-center justify-center h-screen">
+    <div class="bg-white p-10 rounded-[30px] shadow-xl w-full max-w-md border-t-4 border-emerald-600">
+        <div class="text-center mb-8">
+            <div class="inline-block bg-emerald-100 p-4 rounded-full mb-4">
+                <i class="fa-solid fa-chalkboard-user text-3xl text-emerald-600"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800">Faculty Login</h1>
+            <p class="text-sm text-gray-500">Access your classroom management</p>
+        </div>
+
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            {% if error %}
+            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-r-xl" role="alert">
+                <p class="text-xs font-bold">{{ error }}</p>
+            </div>
+            {% endif %}
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                <div class="relative">
+                    <i class="fa-regular fa-envelope absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <input type="email" name="email" required class="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <input type="password" name="password" required class="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                </div>
+            </div>
+            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition-colors shadow-md shadow-emerald-200">Sign In</button>
+        </form>
+        <p class="mt-8 text-center text-sm text-gray-600">Need faculty access? <a href="/teacher-register/" class="font-bold text-emerald-600 hover:text-emerald-500">Register here</a></p>
+    </div>
+</body>
+</html>

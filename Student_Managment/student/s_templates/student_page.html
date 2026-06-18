@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | EduPortal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-blue-600 text-white flex flex-col rounded-r-[30px] my-4 shadow-xl z-20 relative">
+        <div class="flex items-center justify-center h-28 border-b border-blue-500/30">
+            <div class="bg-white/20 p-4 rounded-2xl backdrop-blur-sm">
+                <i class="fa-solid fa-graduation-cap text-3xl"></i>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto hide-scroll">
+            <a href="{% url 'student_home' %}" class="flex items-center gap-4 px-4 py-3 bg-white/20 text-white rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-table-columns w-5"></i> Dashboard
+            </a>
+            <a href="{% url 'student_profile' %}" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 rounded-xl font-medium transition-all">
+                <i class="fa-regular fa-user w-5"></i> My Profile
+            </a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-clipboard-user w-5"></i> Attendance
+            </a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-wallet w-5"></i> Payments
+            </a>
+            <a href="{% url 'apply_leave' %}" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-calendar-minus w-5"></i> Apply Leave
+            </a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-headset w-5"></i> Help Desk
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-blue-500/30">
+            <a href="{% url 'student_logout' %}" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 hover:text-white rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-arrow-right-from-bracket w-5"></i> Logout
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full pl-8 pr-8 py-6 overflow-y-auto hide-scroll">
+        
+        <header class="flex justify-between items-center mb-8">
+            <div class="relative w-96">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                <input type="text" placeholder="Search..." class="w-full pl-12 pr-4 py-3 bg-white rounded-2xl shadow-sm border-none focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm">
+            </div>
+
+            <div class="flex items-center gap-6">
+                <button class="relative p-2 text-gray-500 hover:text-blue-600 transition-colors">
+                    <i class="fa-solid fa-bell text-xl"></i>
+                    <span class="absolute top-1 right-2 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-gray-50"></span>
+                </button>
+                <div class="flex items-center gap-3 bg-white py-2 px-3 rounded-2xl shadow-sm cursor-pointer">
+                    {% if profile.profile_pic %}
+                        <img src="{{ profile.profile_pic.url }}" alt="Profile" class="w-10 h-10 rounded-full object-cover">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ profile.user.first_name }}+{{ profile.user.last_name }}&background=eff6ff&color=2563eb" alt="Profile" class="w-10 h-10 rounded-full">
+                    {% endif %}
+                    
+                    <div class="text-sm">
+                        <p class="font-bold text-gray-800">{{ profile.user.first_name }} {{ profile.user.last_name }}</p>
+                        <p class="text-xs text-gray-500">{{ profile.course_name }}</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="bg-gradient-to-r from-blue-600 to-blue-400 rounded-[30px] p-8 text-white flex justify-between items-center shadow-lg mb-8 relative overflow-hidden">
+            <div class="z-10">
+                <p class="text-blue-100 text-sm mb-2 font-medium" id="current-date">Today's Date</p>
+                <h1 class="text-3xl font-bold mb-2">Welcome back, {{ profile.user.first_name }}!</h1>
+                <p class="text-blue-100 text-sm">Always stay updated in your student portal.</p>
+            </div>
+            <div class="z-10 bg-white/20 p-6 rounded-full backdrop-blur-md">
+                <i class="fa-solid fa-laptop-code text-5xl"></i>
+            </div>
+            <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full -translate-y-1/2 translate-x-1/3"></div>
+            <div class="absolute bottom-0 left-1/2 w-40 h-40 bg-blue-800 opacity-20 rounded-full translate-y-1/2"></div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-2 space-y-8">
+                
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800 mb-4">Financial Overview</h2>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-white p-6 rounded-[24px] shadow-sm flex flex-col items-center justify-center border border-gray-100">
+                            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-800">₹45,000</h3>
+                            <p class="text-xs text-gray-500 font-medium uppercase mt-1">Total Fee</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-[24px] shadow-md flex flex-col items-center justify-center border-2 border-blue-500 relative transform hover:-translate-y-1 transition-transform">
+                            <div class="absolute -top-3 bg-blue-500 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">Paid</div>
+                            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-check-double"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-800">₹25,000</h3>
+                            <p class="text-xs text-gray-500 font-medium uppercase mt-1">Total Paid</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-[24px] shadow-sm flex flex-col items-center justify-center border border-gray-100">
+                            <div class="w-12 h-12 bg-orange-50 text-orange-500 rounded-full flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-scale-unbalanced"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-800">₹20,000</h3>
+                            <p class="text-xs text-gray-500 font-medium uppercase mt-1">Balance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-end mb-4">
+                        <h2 class="text-lg font-bold text-gray-800">Attendance & Course</h2>
+                        <a href="#" class="text-sm font-semibold text-blue-600 hover:underline">See Details</a>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-50/50 p-6 rounded-[24px] border border-blue-100 flex justify-between items-center">
+                            <div>
+                                <p class="text-sm font-bold text-gray-800 mb-1">{{ profile.course_name }}</p>
+                                <p class="text-xs text-gray-500">Duration: 6 Months</p>
+                                <button class="mt-4 px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-full transition-colors">View Modules</button>
+                            </div>
+                            <div class="text-blue-300 text-5xl">
+                                <i class="fa-brands fa-python"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-emerald-50/50 p-6 rounded-[24px] border border-emerald-100 flex flex-col justify-center items-center">
+                            <h3 class="text-3xl font-bold text-emerald-600 mb-1">85%</h3>
+                            <p class="text-xs font-semibold text-gray-600">Overall Attendance</p>
+                            <div class="w-full bg-emerald-200 rounded-full h-2 mt-4">
+                                <div class="bg-emerald-500 h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-8">
+                
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800 mb-4">My Teachers</h2>
+                    <div class="flex -space-x-4">
+                        <img class="w-12 h-12 rounded-full border-4 border-white shadow-sm" src="https://ui-avatars.com/api/?name=Alex+M&background=random" alt="Teacher">
+                        <img class="w-12 h-12 rounded-full border-4 border-white shadow-sm" src="https://ui-avatars.com/api/?name=Sarah+K&background=random" alt="Teacher">
+                        <div class="w-12 h-12 rounded-full border-4 border-white shadow-sm bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500 z-10">
+                            +1
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-end mb-4">
+                        <h2 class="text-lg font-bold text-gray-800">Daily Notice</h2>
+                        <a href="#" class="text-sm font-semibold text-blue-600 hover:underline">See all</a>
+                    </div>
+                    <div class="bg-white p-6 rounded-[24px] shadow-sm border border-gray-100 space-y-5">
+                        
+                        <div class="border-b border-gray-50 pb-4">
+                            <h4 class="text-sm font-bold text-gray-800 mb-1 flex items-center gap-2">
+                                <i class="fa-solid fa-circle text-[8px] text-orange-500"></i> Fee Reminder
+                            </h4>
+                            <p class="text-xs text-gray-500 leading-relaxed mb-2">Please clear your pending balance of ₹20,000 before the end of this month to avoid late fees.</p>
+                            <a href="#" class="text-xs font-bold text-blue-600">Pay Now →</a>
+                        </div>
+
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-800 mb-1 flex items-center gap-2">
+                                <i class="fa-solid fa-circle text-[8px] text-blue-500"></i> Holiday Alert
+                            </h4>
+                            <p class="text-xs text-gray-500 leading-relaxed">The institute will remain closed on Friday due to the public holiday. Classes resume Monday.</p>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+    </script>
+</body>
+</html>

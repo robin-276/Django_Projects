@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Center | Faculty Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'); 
+        body { font-family: 'Poppins', sans-serif; background-color: #f5f3ff; } 
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        input[type="radio"].present:checked { accent-color: #10b981; } 
+        input[type="radio"].absent:checked { accent-color: #ef4444; }  
+        input[type="radio"].halfday:checked { accent-color: #eab308; } 
+        input[type="radio"].late:checked { accent-color: #f97316; }    
+        .status-select { text-align-last: center; -moz-text-align-last: center; }
+        
+        /* Tab specific styling */
+        .tab-btn.active { color: #7e22ce; border-bottom-color: #7e22ce; background-color: #f3e8ff; }
+        .tab-btn { color: #6b7280; border-bottom-color: transparent; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-purple-700 text-white flex flex-col rounded-r-[30px] my-4 shadow-xl z-20 relative">
+        <div class="flex items-center justify-center h-28 border-b border-purple-600/50">
+            <div class="bg-white/20 p-4 rounded-2xl backdrop-blur-sm"><i class="fa-solid fa-chalkboard-user text-3xl"></i></div>
+        </div>
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto hide-scroll">
+            <a href="{% url 'teacher_home' %}" class="flex items-center gap-4 px-4 py-3 text-purple-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-table-columns w-5"></i> Dashboard</a>
+            <a href="{% url 'teacher_students' %}" class="flex items-center gap-4 px-4 py-3 text-purple-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-users w-5"></i> My Students</a>
+            <a href="{% url 'stud_attendance' %}" class="flex items-center gap-4 px-4 py-3 bg-white/20 text-white rounded-xl font-medium transition-all"><i class="fa-solid fa-clipboard-check w-5"></i> Attendance</a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-purple-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-envelope-open-text w-5"></i> Leave Requests</a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full pl-8 pr-8 py-6 overflow-y-auto hide-scroll">
+        <header class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">Attendance Center</h1>
+            <div class="flex items-center gap-3 bg-white py-2 px-3 rounded-2xl shadow-sm">
+                <img src="https://ui-avatars.com/api/?name={{ profile.user.first_name }}+{{ profile.user.last_name }}&background=f3e8ff&color=7e22ce" class="w-10 h-10 rounded-full">
+                <div class="text-sm">
+                    <p class="font-bold text-gray-800">Prof. {{ profile.user.first_name }} {{ profile.user.last_name }}</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex border-b-2 border-gray-200 mb-6 font-bold text-sm">
+            <button onclick="switchTab('daily')" id="btn-daily" class="tab-btn active px-8 py-3 rounded-t-xl border-b-4 transition-colors focus:outline-none">
+                <i class="fa-solid fa-list-check mr-2"></i> Daily Register
+            </button>
+            <button onclick="switchTab('monthly')" id="btn-monthly" class="tab-btn px-8 py-3 rounded-t-xl border-b-4 transition-colors focus:outline-none">
+                <i class="fa-solid fa-calendar-days mr-2"></i> Monthly Editor
+            </button>
+        </div>
+
+        <div id="tab-daily" class="block">
+            <form method="POST" class="bg-white p-8 rounded-[30px] shadow-sm border border-gray-100 max-w-5xl">
+                {% csrf_token %}
+                <input type="hidden" name="form_action" value="daily">
+                
+                <div class="flex justify-between items-end mb-6 pb-6 border-b border-gray-100">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Select Date</label>
+                        <input type="date" name="date" id="today-date" required class="px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 outline-none text-gray-600 font-medium cursor-pointer">
+                    </div>
+                    <div class="flex gap-4 text-xs font-bold uppercase tracking-wider">
+                        <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-lg">P = Present</span>
+                        <span class="px-3 py-1 bg-red-50 text-red-500 rounded-lg">A = Absent</span>
+                        <span class="px-3 py-1 bg-yellow-50 text-yellow-600 rounded-lg">HD = Half Day</span>
+                        <span class="px-3 py-1 bg-orange-50 text-orange-500 rounded-lg">L = Late</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-gray-400 text-xs uppercase tracking-wider border-b border-gray-100">
+                                <th class="pb-4 font-semibold w-1/2">Student Details</th>
+                                <th class="pb-4 font-semibold">Mark Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            {% for student in students %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="py-4 flex items-center gap-3">
+                                    {% if student.profile_pic %}<img src="{{ student.profile_pic.url }}" class="w-10 h-10 rounded-full object-cover">
+                                    {% else %}<img src="https://ui-avatars.com/api/?name={{ student.user.first_name }}+{{ student.user.last_name }}&background=eff6ff&color=2563eb" class="w-10 h-10 rounded-full">{% endif %}
+                                    <div>
+                                        <p class="font-bold text-gray-800 text-sm">{{ student.user.first_name }} {{ student.user.last_name }}</p>
+                                        <p class="text-xs text-gray-500">{{ student.student_id }}</p>
+                                    </div>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex gap-6 bg-gray-50/50 p-2 rounded-xl inline-flex border border-gray-100">
+                                        <label class="cursor-pointer flex items-center gap-2 group"><input type="radio" name="status_{{ student.id }}" value="Present" checked class="w-4 h-4 present"><span class="text-sm font-semibold text-gray-500">P</span></label>
+                                        <label class="cursor-pointer flex items-center gap-2 group"><input type="radio" name="status_{{ student.id }}" value="Absent" class="w-4 h-4 absent"><span class="text-sm font-semibold text-gray-500">A</span></label>
+                                        <label class="cursor-pointer flex items-center gap-2 group"><input type="radio" name="status_{{ student.id }}" value="Half-Day" class="w-4 h-4 halfday"><span class="text-sm font-semibold text-gray-500">HD</span></label>
+                                        <label class="cursor-pointer flex items-center gap-2 group"><input type="radio" name="status_{{ student.id }}" value="Late" class="w-4 h-4 late"><span class="text-sm font-semibold text-gray-500">L</span></label>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button type="submit" class="px-8 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold shadow-md shadow-purple-200"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Save Daily Register</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="tab-monthly" class="hidden">
+            <form method="POST" class="max-w-5xl">
+                {% csrf_token %}
+                <input type="hidden" name="form_action" value="monthly">
+                
+                <div class="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 mb-6 flex gap-6 items-end">
+                    <div class="flex-1">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Select Student <span class="bg-purple-100 text-purple-700 text-xs px-2 py-1 rounded-full ml-2">{{ month_name }}</span></label>
+                        <select name="student_id" id="studentSelect" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 outline-none font-medium text-gray-700 bg-gray-50" onchange="loadStudentData()">
+                            <option value="">-- Choose a Student --</option>
+                            {% for student in students %}
+                                <option value="{{ student.id }}">{{ student.user.first_name }} {{ student.user.last_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="markAll('Present')" class="px-4 py-3 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 font-bold rounded-xl text-sm border border-emerald-200">All P</button>
+                        <button type="button" onclick="markAll('')" class="px-4 py-3 bg-red-50 text-red-500 hover:bg-red-100 font-bold rounded-xl text-sm border border-red-200">Clear</button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-[30px] p-8 shadow-sm border border-gray-100">
+                    <div class="grid grid-cols-5 md:grid-cols-7 lg:grid-cols-10 gap-4">
+                        {% for day in days_in_month %}
+                        <div class="border border-gray-200 rounded-xl p-2 flex flex-col items-center bg-gray-50 hover:bg-purple-50 transition-colors">
+                            <span class="text-xs font-bold text-gray-400 mb-2">{{ day }}</span>
+                            <select name="day_{{ day }}" id="day_{{ day }}" class="status-select w-full bg-white border border-gray-200 text-xs font-bold rounded p-1 outline-none text-gray-600">
+                                <option value="">-</option>
+                                <option value="Present" class="text-emerald-600">P</option>
+                                <option value="Absent" class="text-red-500">A</option>
+                                <option value="Half-Day" class="text-yellow-600">HD</option>
+                                <option value="Late" class="text-orange-500">L</option>
+                            </select>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-8 flex justify-end border-t border-gray-100 pt-6">
+                        <button type="submit" class="px-8 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold shadow-md shadow-purple-200"><i class="fa-solid fa-floppy-disk mr-2"></i> Update Record</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // --- TAB SWITCHING LOGIC ---
+        function switchTab(tab) {
+            document.getElementById('tab-daily').classList.replace('block', 'hidden');
+            document.getElementById('tab-monthly').classList.replace('block', 'hidden');
+            document.getElementById('btn-daily').classList.remove('active');
+            document.getElementById('btn-monthly').classList.remove('active');
+
+            if (tab === 'daily') {
+                document.getElementById('tab-daily').classList.replace('hidden', 'block');
+                document.getElementById('btn-daily').classList.add('active');
+            } else {
+                document.getElementById('tab-monthly').classList.replace('hidden', 'block');
+                document.getElementById('btn-monthly').classList.add('active');
+            }
+        }
+
+        // --- DAILY LOGIC ---
+        document.getElementById('today-date').valueAsDate = new Date();
+
+        // --- MONTHLY LOGIC ---
+        const databaseMemory = JSON.parse('{{ attendance_json|escapejs }}');
+
+        function loadStudentData() {
+            const studentId = document.getElementById('studentSelect').value;
+            markAll(''); // Wipe slate clean first
+            
+            if (studentId && databaseMemory[studentId]) {
+                const records = databaseMemory[studentId];
+                for (const [day, status] of Object.entries(records)) {
+                    const selectBox = document.getElementById('day_' + day);
+                    if (selectBox) {
+                        selectBox.value = status;
+                        updateColor(selectBox);
+                    }
+                }
+            }
+        }
+
+        function markAll(value) {
+            document.querySelectorAll('.status-select').forEach(select => {
+                select.value = value;
+                updateColor(select);
+            });
+        }
+
+        document.querySelectorAll('.status-select').forEach(select => {
+            select.addEventListener('change', function() { updateColor(this); });
+        });
+
+        function updateColor(selectBox) {
+            selectBox.classList.remove('text-emerald-600', 'text-red-500', 'text-yellow-600', 'text-orange-500', 'text-gray-600');
+            if (selectBox.value === 'Present') selectBox.classList.add('text-emerald-600');
+            else if (selectBox.value === 'Absent') selectBox.classList.add('text-red-500');
+            else if (selectBox.value === 'Half-Day') selectBox.classList.add('text-yellow-600');
+            else if (selectBox.value === 'Late') selectBox.classList.add('text-orange-500');
+            else selectBox.classList.add('text-gray-600');
+        }
+    </script>
+</body>
+</html>

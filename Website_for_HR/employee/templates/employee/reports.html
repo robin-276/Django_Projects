@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HRMS - Analytics & Reports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        .wrapper { display: flex; width: 100%; min-height: 100vh; background-color: #f4f7f6;}
+        #sidebar { min-width: 250px; background: #2c3e50; color: #fff; }
+        #sidebar .sidebar-header { padding: 20px; background: #1a252f; text-align: center; }
+        #sidebar ul li a { padding: 12px 20px; display: block; color: rgba(255,255,255,0.8); text-decoration: none; }
+        #sidebar ul li a:hover, #sidebar ul li a.active { background: #34495e; color: #fff; border-left: 4px solid #3498db; }
+        .main-content { flex-grow: 1; padding: 30px; }
+        
+        /* Made charts taller and more spacious */
+        .stat-card { border-radius: 10px; padding: 20px; color: white; }
+        .chart-container { position: relative; height: 350px; width: 100%; }
+        .chart-container-large { position: relative; height: 400px; width: 100%; }
+        
+        .filter-btn.active { background-color: #0d6efd; color: white; border-color: #0d6efd; }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header"><h4 class="mb-0 fw-bold"><i class="bi bi-shield-lock"></i> HRMS Portal</h4></div>
+            <ul class="list-unstyled">
+                <li><a href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
+                <li><a href="{% url 'department_list' %}"><i class="bi bi-building"></i> Company Structure</a></li>
+                <li><a href="{% url 'employee_list' %}"><i class="bi bi-people-fill"></i> Employees</a></li>
+                <li><a href="{% url 'mark_attendance' %}"><i class="bi bi-calendar-check"></i> Mark Attendance</a></li>
+                <li><a href="{% url 'leave_list' %}"><i class="bi bi-calendar2-x"></i> Leave Requests</a></li>
+                <li><a href="{% url 'payroll_list' %}"><i class="bi bi-wallet2"></i> Payroll Processing</a></li>
+                <li><a href="{% url 'reports' %}" class="active"><i class="bi bi-pie-chart-fill"></i> Analytics & Reports</a></li>
+            </ul>
+        </nav>
+
+        <div class="main-content">
+            <h2 class="fw-bold mb-4">Company Analytics <span class="badge bg-primary fs-6">Live Data</span></h2>
+
+            <div class="row mb-4 g-4">
+                <div class="col-md-4">
+                    <div class="stat-card shadow-sm" style="background: linear-gradient(135deg, #0d6efd, #0dcaf0);">
+                        <h6 class="fw-bold opacity-75"><i class="bi bi-people"></i> TOTAL EMPLOYEES</h6>
+                        <h2 class="fw-bold mb-0">{{ total_employees }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card shadow-sm" style="background: linear-gradient(135deg, #6610f2, #d63384);">
+                        <h6 class="fw-bold opacity-75"><i class="bi bi-building"></i> DEPARTMENTS</h6>
+                        <h2 class="fw-bold mb-0">{{ total_departments }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card shadow-sm" style="background: linear-gradient(135deg, #198754, #20c997);">
+                        <h6 class="fw-bold opacity-75"><i class="bi bi-briefcase"></i> ACTIVE ROLES</h6>
+                        <h2 class="fw-bold mb-0">{{ total_roles }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="fw-bold text-secondary mb-4">Workforce by Department</h5>
+                            <div class="chart-container">
+                                <canvas id="deptChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="fw-bold text-secondary mb-4">Gender Diversity</h5>
+                            <div class="chart-container">
+                                <canvas id="genderChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="fw-bold text-secondary mb-0">Company Attendance Trends</h5>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-primary filter-btn active" onclick="updateAttendanceChart('all')">All Time</button>
+                                    <button type="button" class="btn btn-outline-primary filter-btn" onclick="updateAttendanceChart('months')">Months</button>
+                                    <button type="button" class="btn btn-outline-primary filter-btn" onclick="updateAttendanceChart('weeks')">Weeks</button>
+                                    <button type="button" class="btn btn-outline-primary filter-btn" onclick="updateAttendanceChart('days')">Days</button>
+                                </div>
+                            </div>
+                            <div class="chart-container-large">
+                                <canvas id="attendanceLineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="fw-bold text-secondary mb-4">Company Performance (Revenue)</h5>
+                            <div class="chart-container">
+                                <canvas id="companyPerfChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="fw-bold text-secondary mb-4">Average Employee Skills Score</h5>
+                            <div class="chart-container">
+                                <canvas id="employeeRadarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="fw-bold mb-3 border-bottom pb-2">Historical Attendance Lookup</h3>
+            
+            <div class="card shadow-sm border-0 bg-light mb-5">
+                <div class="card-body p-4">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Select Year</label>
+                            <select id="lookupYear" class="form-select">
+                                <option value="2026">2026</option>
+                                <option value="2025">2025</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Select Month</label>
+                            <select id="lookupMonth" class="form-select">
+                                <option value="Jan">January</option>
+                                <option value="Feb">February</option>
+                                <option value="Mar">March</option>
+                                <option value="Apr">April</option>
+                                <option value="May">May</option>
+                                <option value="Jun" selected>June</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Select Employee</label>
+                            <select id="lookupEmployee" class="form-select border-primary">
+                                <option value="">-- Choose Employee --</option>
+                                <option value="E001">John Doe (Engineering)</option>
+                                <option value="E002">Jane Smith (HR)</option>
+                                <option value="E003">Alan Turing (Data Science)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-primary w-100 fw-bold" onclick="generateReport()">Search</button>
+                        </div>
+                    </div>
+
+                    <div id="lookupResults" class="row mt-4 pt-3 border-top" style="display: none;">
+                        <div class="col-md-4 text-center">
+                            <h2 id="resPresent" class="text-success fw-bold display-5 mb-0">0</h2>
+                            <p class="text-muted fw-bold">Days Present</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <h2 id="resPaidLeave" class="text-warning fw-bold display-5 mb-0">0</h2>
+                            <p class="text-muted fw-bold">Paid Leaves</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <h2 id="resUnpaid" class="text-danger fw-bold display-5 mb-0">0</h2>
+                            <p class="text-muted fw-bold">Unpaid / Absent</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // ==========================================
+        // 1. ORIGINAL REAL DATABASE CHARTS
+        // ==========================================
+        
+        const deptCtx = document.getElementById('deptChart').getContext('2d');
+        new Chart(deptCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ dept_labels|safe }},
+                datasets: [{
+                    label: 'Employees',
+                    data: {{ dept_counts|safe }},
+                    backgroundColor: 'rgba(13, 110, 253, 0.8)',
+                    borderRadius: 5
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        const genderCtx = document.getElementById('genderChart').getContext('2d');
+        new Chart(genderCtx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ gender_labels|safe }},
+                datasets: [{
+                    data: {{ gender_counts|safe }},
+                    backgroundColor: ['#6610f2', '#d63384', '#20c997'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '70%' }
+        });
+
+        // ==========================================
+        // 2. DUMMY LINE CHART (ATTENDANCE) WITH FILTERS
+        // ==========================================
+        
+        // Dummy data sets for the buttons
+        const lineData = {
+            'all': { labels: ['2022', '2023', '2024', '2025', '2026'], data: [85, 88, 92, 90, 95] },
+            'months': { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], data: [94, 91, 96, 93, 95, 97] },
+            'weeks': { labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'], data: [98, 95, 92, 97] },
+            'days': { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], data: [99, 98, 95, 90, 85] }
+        };
+
+        let attendanceChart;
+        const attCtx = document.getElementById('attendanceLineChart').getContext('2d');
+        
+        function initAttendanceChart() {
+            attendanceChart = new Chart(attCtx, {
+                type: 'line',
+                data: {
+                    labels: lineData['all'].labels,
+                    datasets: [{
+                        label: 'Average Attendance %',
+                        data: lineData['all'].data,
+                        borderColor: '#198754',
+                        backgroundColor: 'rgba(25, 135, 84, 0.2)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4 // Makes the line curved and smooth!
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+        initAttendanceChart();
+
+        // Button click function to change data
+        function updateAttendanceChart(filter) {
+            // Update button styles
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update chart data
+            attendanceChart.data.labels = lineData[filter].labels;
+            attendanceChart.data.datasets[0].data = lineData[filter].data;
+            attendanceChart.update();
+        }
+
+        // ==========================================
+        // 3. DUMMY PERFORMANCE CHARTS
+        // ==========================================
+        
+        // Company Area Chart
+        new Chart(document.getElementById('companyPerfChart'), {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Revenue Growth',
+                    data: [10, 25, 20, 45, 40, 65],
+                    borderColor: '#0d6efd',
+                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                    fill: true,
+                    tension: 0.1
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Employee Radar Chart
+        new Chart(document.getElementById('employeeRadarChart'), {
+            type: 'radar',
+            data: {
+                labels: ['Punctuality', 'Teamwork', 'Productivity', 'Communication', 'Technical Skill'],
+                datasets: [{
+                    label: 'Company Average',
+                    data: [90, 85, 75, 88, 95],
+                    backgroundColor: 'rgba(214, 51, 132, 0.3)',
+                    borderColor: '#d63384',
+                    pointBackgroundColor: '#d63384'
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // ==========================================
+        // 4. EMPLOYEE LOOKUP MOCK LOGIC
+        // ==========================================
+        
+        function generateReport() {
+            const emp = document.getElementById('lookupEmployee').value;
+            if (!emp) {
+                alert("Please select an employee first!");
+                return;
+            }
+
+            // Unhide the results block
+            document.getElementById('lookupResults').style.display = 'flex';
+
+            // Generate random plausible numbers for the dummy display
+            // (A real month has ~20-22 working days)
+            const present = Math.floor(Math.random() * (22 - 15 + 1)) + 15;
+            const paid = Math.floor(Math.random() * 3);
+            const unpaid = 22 - present - paid;
+
+            // Animate the numbers in
+            document.getElementById('resPresent').innerText = present;
+            document.getElementById('resPaidLeave').innerText = paid;
+            document.getElementById('resUnpaid').innerText = unpaid > 0 ? unpaid : 0;
+        }
+
+    </script>
+</body>
+</html>8
+

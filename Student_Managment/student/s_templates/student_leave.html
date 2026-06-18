@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply Leave | EduPortal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'); body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; } .hide-scroll::-webkit-scrollbar { display: none; }</style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-blue-600 text-white flex flex-col rounded-r-[30px] my-4 shadow-xl z-20 relative">
+        <div class="flex items-center justify-center h-28 border-b border-blue-500/30">
+            <div class="bg-white/20 p-4 rounded-2xl backdrop-blur-sm"><i class="fa-solid fa-graduation-cap text-3xl"></i></div>
+        </div>
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto hide-scroll">
+            <a href="{% url 'student_home' %}" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-table-columns w-5"></i> Dashboard</a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-regular fa-user w-5"></i> My Profile</a>
+            <a href="{% url 'apply_leave' %}" class="flex items-center gap-4 px-4 py-3 bg-white/20 text-white rounded-xl font-medium transition-all"><i class="fa-solid fa-calendar-minus w-5"></i> Apply Leave</a>
+        </nav>
+        <div class="p-4 border-t border-blue-500/30">
+            <a href="{% url 'student_logout' %}" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 hover:text-white rounded-xl font-medium transition-all"><i class="fa-solid fa-arrow-right-from-bracket w-5"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full pl-8 pr-8 py-6 overflow-y-auto hide-scroll">
+        
+        <header class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-800">Leave Application</h1>
+            <div class="flex items-center gap-3 bg-white py-2 px-3 rounded-2xl shadow-sm">
+                {% if profile.profile_pic %}
+                    <img src="{{ profile.profile_pic.url }}" class="w-10 h-10 rounded-full object-cover">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ profile.user.first_name }}+{{ profile.user.last_name }}&background=eff6ff&color=2563eb" class="w-10 h-10 rounded-full">
+                {% endif %}
+                <div class="text-sm">
+                    <p class="font-bold text-gray-800">{{ profile.user.first_name }} {{ profile.user.last_name }}</p>
+                    <p class="text-xs text-gray-500">{{ profile.course_name }}</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="max-w-4xl grid grid-cols-1 gap-8">
+            <div class="bg-white rounded-[30px] p-8 shadow-sm border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-800 mb-6"><i class="fa-solid fa-paper-plane text-blue-500 mr-2"></i> Request a Leave of Absence</h2>
+                
+                <form method="POST" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">From Date</label>
+                            <input type="date" name="from_date" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-gray-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">To Date</label>
+                            <input type="date" name="to_date" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-gray-600">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Reason for Leave</label>
+                        <textarea name="reason" rows="3" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none" placeholder="Please provide details..."></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-4">
+                        <button type="submit" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-colors shadow-md shadow-blue-200">Submit Request</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-[30px] p-8 shadow-sm border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-800 mb-6"><i class="fa-solid fa-clock-rotate-left text-blue-500 mr-2"></i> My Leave History</h2>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-gray-400 text-xs uppercase tracking-wider border-b border-gray-100">
+                                <th class="pb-4 font-semibold w-1/4">Date Range</th>
+                                <th class="pb-4 font-semibold w-1/2">Reason</th>
+                                <th class="pb-4 font-semibold text-right w-1/4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            {% for leave in leaves %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="py-4 text-sm font-bold text-gray-800 whitespace-nowrap">{{ leave.from_date }} <br><span class="text-xs text-gray-400 font-normal">to</span> {{ leave.to_date }}</td>
+                                <td class="py-4 text-xs text-gray-600 pr-4">{{ leave.reason }}</td>
+                                <td class="py-4 text-right whitespace-nowrap">
+                                    {% if leave.status == 'Approved' %}
+                                        <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-lg text-xs font-bold border border-emerald-200"><i class="fa-solid fa-check mr-1"></i> Approved</span>
+                                    {% elif leave.status == 'Rejected' %}
+                                        <span class="px-3 py-1 bg-red-50 text-red-500 rounded-lg text-xs font-bold border border-red-200"><i class="fa-solid fa-xmark mr-1"></i> Rejected</span>
+                                    {% else %}
+                                        <span class="px-3 py-1 bg-orange-50 text-orange-500 rounded-lg text-xs font-bold border border-orange-200"><i class="fa-solid fa-hourglass-half mr-1"></i> Pending</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center py-8 text-gray-400 text-sm">You haven't requested any leaves yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

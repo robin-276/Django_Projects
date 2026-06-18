@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teachers Directory | Admin Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-slate-800 text-white flex flex-col rounded-r-[30px] my-4 shadow-xl z-20 relative">
+        <div class="flex items-center justify-center h-28 border-b border-slate-700">
+            <div class="bg-slate-700/50 p-4 rounded-2xl backdrop-blur-sm">
+                <i class="fa-solid fa-shield-halved text-3xl text-indigo-400"></i>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto hide-scroll">
+            <a href="{% url 'admin_home' %}" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-table-columns w-5"></i> Dashboard
+            </a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-book w-5"></i> Courses
+            </a>
+            <a href="{% url 'admin_teachers' %}" class="flex items-center gap-4 px-4 py-3 bg-indigo-600 text-white rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-chalkboard-user w-5"></i> Teachers
+            </a>
+            <a href="{% url 'admin_students' %}" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-user-graduate w-5"></i> Students
+            </a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-clipboard-list w-5"></i> Attendance
+            </a>
+            <a href="{% url 'admin_payments' %}" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-indian-rupee-sign w-5"></i> Payments
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-700">
+            <a href="{% url 'admin_logout' %}" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-red-500/20 hover:text-red-400 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-arrow-right-from-bracket w-5"></i> Logout
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full pl-8 pr-8 py-6 overflow-y-auto hide-scroll">
+        <header class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-800">Teachers Directory</h1>
+            <div class="flex items-center gap-3 bg-white py-2 px-3 rounded-2xl shadow-sm border border-gray-100">
+                <img src="https://ui-avatars.com/api/?name={{ profile.user.first_name }}+{{ profile.user.last_name }}&background=4f46e5&color=fff" class="w-10 h-10 rounded-full">
+                <div class="text-sm">
+                    <p class="font-bold text-gray-800">{{ profile.user.first_name }} {{ profile.user.last_name }}</p>
+                    <p class="text-xs text-indigo-600 font-bold">Admin</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex justify-between items-center mb-6">
+            <div class="relative w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                <input type="text" placeholder="Search teachers..." class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <button class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Add Teacher
+            </button>
+        </div>
+
+        <div class="bg-white rounded-[30px] p-8 shadow-sm border border-gray-100">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-gray-100">
+                            <th class="pb-4 font-semibold">Staff Member</th>
+                            <th class="pb-4 font-semibold">Subject / Dept</th>
+                            <th class="pb-4 font-semibold">Contact</th>
+                            <th class="pb-4 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for teacher in teachers %}
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-4 flex items-center gap-3">
+                                <img src="https://ui-avatars.com/api/?name={{ teacher.user.first_name }}+{{ teacher.user.last_name }}&background=f8fafc&color=334155" class="w-10 h-10 rounded-full border border-slate-200">
+                                <div>
+                                    <p class="font-bold text-gray-800 text-sm">{{ teacher.user.first_name }} {{ teacher.user.last_name }}</p>
+                                    <p class="text-xs text-slate-500">{{ teacher.user.email }}</p>
+                                </div>
+                            </td>
+                            <td class="py-4 text-sm text-gray-600 font-medium">{{ teacher.subject|default:"General" }}</td>
+                            <td class="py-4 text-sm text-slate-500"><i class="fa-solid fa-phone text-xs mr-2 text-slate-400"></i>{{ teacher.mobile_number|default:"N/A" }}</td>
+                            <td class="py-4 text-right">
+                                <button class="text-indigo-600 hover:text-indigo-800 text-sm font-bold bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors">
+                                    View Profile
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-12">
+                                <div class="text-slate-400 mb-2"><i class="fa-solid fa-users-slash text-3xl"></i></div>
+                                <p class="text-sm font-medium text-slate-500">No teachers found in the directory.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

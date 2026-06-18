@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | EduPortal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-slate-800 text-white flex flex-col rounded-r-[30px] my-4 shadow-xl z-20 relative">
+        <div class="flex items-center justify-center h-28 border-b border-slate-700">
+            <div class="bg-slate-700/50 p-4 rounded-2xl backdrop-blur-sm">
+                <i class="fa-solid fa-shield-halved text-3xl text-indigo-400"></i>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto hide-scroll">
+            <a href="{% url 'admin_home' %}" class="flex items-center gap-4 px-4 py-3 bg-indigo-600 text-white rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-table-columns w-5"></i> Dashboard
+            </a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-book w-5"></i> Courses
+            </a>
+            <a href="{% url 'admin_teachers' %}" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-chalkboard-user w-5"></i> Teachers
+            </a>
+            <a href="{% url 'admin_students' %}" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-user-graduate w-5"></i> Students
+            </a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-clipboard-list w-5"></i> Attendance
+            </a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-indian-rupee-sign w-5"></i> Payments
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-700">
+            <a href="{% url 'admin_logout' %}" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-red-500/20 hover:text-red-400 rounded-xl font-medium transition-all">
+                <i class="fa-solid fa-arrow-right-from-bracket w-5"></i> Logout
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full pl-8 pr-8 py-6 overflow-y-auto hide-scroll">
+        
+        <header class="flex justify-between items-center mb-8">
+            <div class="relative w-96">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                <input type="text" placeholder="Global search..." class="w-full pl-12 pr-4 py-3 bg-white rounded-2xl shadow-sm border-none focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm">
+            </div>
+
+            <div class="flex items-center gap-6">
+                <button class="relative p-2 text-gray-500 hover:text-indigo-600 transition-colors">
+                    <i class="fa-solid fa-bell text-xl"></i>
+                </button>
+                <div class="flex items-center gap-3 bg-white py-2 px-3 rounded-2xl shadow-sm cursor-pointer border border-gray-100">
+                    <img src="https://ui-avatars.com/api/?name=Robin+Jose&background=4f46e5&color=fff" alt="Admin Profile" class="w-10 h-10 rounded-full">
+                    <div class="text-sm">
+                        <p class="font-bold text-gray-800">Robin Jose</p>
+                        <p class="text-xs text-indigo-600 font-bold">Super Admin</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="bg-gradient-to-r from-slate-800 to-slate-700 rounded-[30px] p-8 text-white flex justify-between items-center shadow-lg mb-8 relative overflow-hidden border-b-4 border-indigo-500">
+            <div class="z-10">
+                <h1 class="text-3xl font-bold mb-2">System Overview</h1>
+                <p class="text-slate-300 text-sm">Monitor all institutional metrics at a glance.</p>
+            </div>
+            <div class="z-10 bg-slate-600/50 p-6 rounded-full backdrop-blur-md">
+                <i class="fa-solid fa-server text-5xl text-indigo-300"></i>
+            </div>
+            <div class="absolute bottom-0 left-1/2 w-40 h-40 bg-indigo-600 opacity-20 rounded-full translate-y-1/2"></div>
+        </section>
+
+        <h2 class="text-lg font-bold text-gray-800 mb-4">Core Metrics</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
+            
+            <div class="bg-white p-6 rounded-[24px] shadow-sm flex items-center justify-between border border-gray-100 hover:shadow-md transition-shadow">
+                <div>
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-1">Total Students</p>
+                    <h3 class="text-3xl font-bold text-gray-800">850</h3>
+                </div>
+                <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-[24px] shadow-sm flex items-center justify-between border border-gray-100 hover:shadow-md transition-shadow">
+                <div>
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-1">Total Teachers</p>
+                    <h3 class="text-3xl font-bold text-gray-800">45</h3>
+                </div>
+                <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-[24px] shadow-sm flex items-center justify-between border border-gray-100 hover:shadow-md transition-shadow">
+                <div>
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-1">Total Courses</p>
+                    <h3 class="text-3xl font-bold text-gray-800">12</h3>
+                </div>
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-book"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-[24px] shadow-sm flex items-center justify-between border border-gray-100 hover:shadow-md transition-shadow">
+                <div>
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-1">Present Today</p>
+                    <h3 class="text-3xl font-bold text-emerald-600">812</h3>
+                </div>
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-[24px] shadow-sm flex items-center justify-between border border-gray-100 hover:shadow-md transition-shadow">
+                <div>
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-1">Absent Today</p>
+                    <h3 class="text-3xl font-bold text-red-500">38</h3>
+                </div>
+                <div class="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-user-xmark"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-[24px] shadow-sm flex items-center justify-between border border-gray-100 hover:shadow-md transition-shadow">
+                <div>
+                    <p class="text-xs text-gray-500 font-bold uppercase mb-1">Pending Leaves</p>
+                    <h3 class="text-3xl font-bold text-orange-500">14</h3>
+                </div>
+                <div class="w-12 h-12 bg-orange-50 text-orange-500 rounded-full flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-calendar-minus"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-[24px] shadow-sm flex items-center justify-between border-2 border-red-100 bg-red-50/30 hover:shadow-md transition-shadow">
+                <div>
+                    <p class="text-xs text-red-600 font-bold uppercase mb-1">Pending Complaints</p>
+                    <h3 class="text-3xl font-bold text-gray-800">7</h3>
+                </div>
+                <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+</body>
+</html>
+
+

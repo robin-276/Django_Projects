@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Students | EduPortal Faculty</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'); 
+        body { font-family: 'Poppins', sans-serif; background-color: #f5f3ff; } 
+        .hide-scroll::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-purple-700 text-white flex flex-col rounded-r-[30px] my-4 shadow-xl z-20 relative">
+        <div class="flex items-center justify-center h-28 border-b border-purple-600/50">
+            <div class="bg-white/20 p-4 rounded-2xl backdrop-blur-sm"><i class="fa-solid fa-chalkboard-user text-3xl"></i></div>
+        </div>
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto hide-scroll">
+            <a href="{% url 'teacher_home' %}" class="flex items-center gap-4 px-4 py-3 text-purple-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-table-columns w-5"></i> Dashboard</a>
+            <a href="{% url 'teacher_students' %}" class="flex items-center gap-4 px-4 py-3 bg-white/20 text-white rounded-xl font-medium transition-all"><i class="fa-solid fa-users w-5"></i> My Students</a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-purple-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-clipboard-user w-5"></i> Attendance</a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-purple-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-envelope-open-text w-5"></i> Leave Requests</a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full pl-8 pr-8 py-6 overflow-y-auto hide-scroll">
+        <header class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-800">Student Directory</h1>
+            <div class="flex items-center gap-3 bg-white py-2 px-3 rounded-2xl shadow-sm">
+                <img src="https://ui-avatars.com/api/?name={{ profile.user.first_name }}+{{ profile.user.last_name }}&background=f3e8ff&color=7e22ce" class="w-10 h-10 rounded-full">
+                <div class="text-sm">
+                    <p class="font-bold text-gray-800">Prof. {{ profile.user.first_name }} {{ profile.user.last_name }}</p>
+                    <p class="text-xs text-gray-500">{{ profile.department }}</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for student in students %}
+            <div class="bg-white p-6 rounded-[24px] shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-4 mb-4 border-b border-gray-50 pb-4">
+                    {% if student.profile_pic %}
+                        <img src="{{ student.profile_pic.url }}" class="w-14 h-14 rounded-full object-cover border-2 border-purple-100">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ student.user.first_name }}+{{ student.user.last_name }}&background=eff6ff&color=2563eb" class="w-14 h-14 rounded-full">
+                    {% endif %}
+                    <div>
+                        <h3 class="font-bold text-gray-800">{{ student.user.first_name }} {{ student.user.last_name }}</h3>
+                        <p class="text-xs text-purple-600 font-semibold">{{ student.student_id }}</p>
+                    </div>
+                </div>
+                <div class="space-y-2 text-sm text-gray-600">
+                    <p><i class="fa-solid fa-book w-5 text-gray-400"></i> {{ student.course_name }}</p>
+                    <p><i class="fa-solid fa-envelope w-5 text-gray-400"></i> {{ student.user.email }}</p>
+                    <p><i class="fa-solid fa-phone w-5 text-gray-400"></i> {{ student.mobile_number }}</p>
+                </div>
+                <button class="mt-5 w-full py-2 bg-purple-50 text-purple-700 hover:bg-purple-600 hover:text-white rounded-xl font-bold text-sm transition-colors">View Full Profile</button>
+            </div>
+            {% empty %}
+            <div class="col-span-3 bg-white p-10 rounded-[24px] text-center border border-gray-100">
+                <i class="fa-solid fa-users-slash text-4xl text-gray-300 mb-3"></i>
+                <h3 class="text-lg font-bold text-gray-800">No Students Found</h3>
+                <p class="text-sm text-gray-500">There are no students registered in the system yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | EduPortal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'); body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; } .hide-scroll::-webkit-scrollbar { display: none; }</style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-blue-600 text-white flex flex-col rounded-r-[30px] my-4 shadow-xl z-20 relative">
+        <div class="flex items-center justify-center h-28 border-b border-blue-500/30">
+            <div class="bg-white/20 p-4 rounded-2xl backdrop-blur-sm"><i class="fa-solid fa-graduation-cap text-3xl"></i></div>
+        </div>
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto hide-scroll">
+            <a href="{% url 'student_home' %}" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-table-columns w-5"></i> Dashboard</a>
+            <a href="{% url 'student_profile' %}" class="flex items-center gap-4 px-4 py-3 bg-white/20 text-white rounded-xl font-medium transition-all"><i class="fa-regular fa-user w-5"></i> My Profile</a>
+            <a href="{% url 'apply_leave' %}" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-calendar-minus w-5"></i> Apply Leave</a>
+        </nav>
+        <div class="p-4 border-t border-blue-500/30">
+            <a href="{% url 'student_logout' %}" class="flex items-center gap-4 px-4 py-3 text-blue-100 hover:bg-white/10 hover:text-white rounded-xl font-medium transition-all"><i class="fa-solid fa-arrow-right-from-bracket w-5"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full pl-8 pr-8 py-6 overflow-y-auto hide-scroll">
+        
+        <header class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-800">My Profile</h1>
+            <div class="flex items-center gap-3 bg-white py-2 px-3 rounded-2xl shadow-sm">
+                {% if profile.profile_pic %}
+                    <img src="{{ profile.profile_pic.url }}" class="w-10 h-10 rounded-full object-cover">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ profile.user.first_name }}+{{ profile.user.last_name }}&background=eff6ff&color=2563eb" class="w-10 h-10 rounded-full">
+                {% endif %}
+                <div class="text-sm">
+                    <p class="font-bold text-gray-800">{{ profile.user.first_name }} {{ profile.user.last_name }}</p>
+                    <p class="text-xs text-gray-500">Student ID: {{ profile.student_id }}</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="bg-white rounded-[30px] p-8 shadow-sm border border-gray-100 max-w-3xl">
+            <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                <div class="flex items-center gap-6 mb-8 border-b border-gray-100 pb-8">
+                    {% if profile.profile_pic %}
+                        <img src="{{ profile.profile_pic.url }}" class="w-24 h-24 rounded-full object-cover border-4 border-blue-50 shadow-md">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ profile.user.first_name }}+{{ profile.user.last_name }}&background=eff6ff&color=2563eb&size=128" class="w-24 h-24 rounded-full border-4 border-blue-50 shadow-md">
+                    {% endif %}
+                    <div>
+                        <label class="block text-sm font-bold text-gray-800 mb-2">Upload Profile Picture</label>
+                        <input type="file" name="profile_pic" accept="image/*" class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                        <input type="text" name="first_name" value="{{ profile.user.first_name }}" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                        <input type="text" name="last_name" value="{{ profile.user.last_name }}" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email Address (Read Only)</label>
+                        <input type="email" value="{{ profile.user.email }}" readonly class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-500 outline-none cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Number</label>
+                        <input type="tel" name="mobile" value="{{ profile.mobile_number }}" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+                        <input type="date" name="dob" value="{{ profile.date_of_birth|date:'Y-m-d' }}" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                        <select name="gender" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                            <option value="M" {% if profile.gender == 'M' %}selected{% endif %}>Male</option>
+                            <option value="F" {% if profile.gender == 'F' %}selected{% endif %}>Female</option>
+                            <option value="O" {% if profile.gender == 'O' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Home Address</label>
+                    <textarea name="address" rows="3" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none resize-none">{{ profile.address }}</textarea>
+                </div>
+
+                <div class="flex justify-end gap-4 pt-4 border-t border-gray-100">
+                    <button type="submit" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-colors shadow-md shadow-blue-200">Save Profile Update</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

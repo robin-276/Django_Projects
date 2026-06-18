@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HRMS - Mark Attendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        .wrapper { display: flex; width: 100%; min-height: 100vh; background-color: #f4f7f6;}
+        #sidebar { min-width: 250px; background: #2c3e50; color: #fff; }
+        #sidebar .sidebar-header { padding: 20px; background: #1a252f; text-align: center; }
+        #sidebar ul li a { padding: 12px 20px; display: block; color: rgba(255,255,255,0.8); text-decoration: none; }
+        #sidebar ul li a:hover { background: #34495e; color: #fff; border-left: 4px solid #3498db; }
+        .main-content { flex-grow: 1; padding: 30px; }
+        
+        .day-box { display: inline-block; width: 60px; text-align: center; margin: 5px; padding: 10px; background: #fff; border: 1px solid #dee2e6; border-radius: 8px; }
+        .day-box input { transform: scale(1.5); margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header"><h4 class="mb-0 fw-bold"><i class="bi bi-shield-lock"></i> HRMS Portal</h4></div>
+            <ul class="list-unstyled">
+                <li><a href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
+                <li><a href="{% url 'department_list' %}"><i class="bi bi-building"></i> Company Structure</a></li>
+                <li><a href="{% url 'employee_list' %}"><i class="bi bi-people-fill"></i> Employees</a></li>
+                <li><a href="{% url 'mark_attendance' %}" style="background: #34495e; border-left: 4px solid #3498db;"><i class="bi bi-calendar-check"></i> Mark Attendance</a></li>
+                <li><a href="{% url 'leave_list' %}"><i class="bi bi-calendar2-x"></i> Leave Requests</a></li>
+            </ul>
+        </nav>
+
+        <div class="main-content">
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <h2 class="fw-bold mb-4">Manual Attendance Entry <span class="badge bg-primary fs-6">{{ month_name }}</span></h2>
+
+            <form method="POST" action="{% url 'mark_attendance' %}">
+                {% csrf_token %}
+                
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <div class="row g-4 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">1. Filter by Department</label>
+                                <select id="deptSelect" class="form-select" onchange="filterEmployees()">
+                                    <option value="ALL">Show All Departments</option>
+                                    {% for dept in departments %}
+                                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">2. Select Employee</label>
+                                <select id="empSelect" name="employee" class="form-select border-primary" onchange="loadEmployeeData()" required>
+                                    <option value="">-- Choose Employee --</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Paid Leaves Taken (This Month)</label>
+                                <input type="number" id="paidLeavesInput" name="paid_leaves" class="form-control border-success" min="0" value="0" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0 fw-bold">Daily Attendance</h5>
+                            <div>
+                                <button type="button" class="btn btn-sm btn-outline-success me-2" onclick="checkAll(true)">Mark All Present</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="checkAll(false)">Clear All</button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-3 bg-light rounded border">
+                            {% for day in days_in_month %}
+                                <div class="day-box shadow-sm">
+                                    <div class="text-muted small fw-bold">{{ day }}</div>
+                                    <input type="checkbox" name="day_{{ day }}" class="day-checkbox" id="checkbox_{{ day }}">
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="text-end mt-4">
+                            <button type="submit" class="btn btn-primary px-5 py-2 fw-bold"><i class="bi bi-save"></i> Save Attendance</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const allEmployees = [
+            {% for emp in employees %}
+                { id: "{{ emp.id }}", name: "{{ emp.full_name }}", dept_id: "{{ emp.department.id|default:'' }}" },
+            {% endfor %}
+        ];
+
+        // LOAD DATABASE MEMORY: Parse the JSON string sent from views.py
+        const databaseMemory = JSON.parse('{{ attendance_json|escapejs }}');
+
+        function filterEmployees() {
+            const deptId = document.getElementById('deptSelect').value;
+            const empSelect = document.getElementById('empSelect');
+            
+            empSelect.innerHTML = '<option value="">-- Choose Employee --</option>';
+            
+            allEmployees.forEach(emp => {
+                if (deptId === "ALL" || emp.dept_id === deptId) {
+                    const option = document.createElement('option');
+                    option.value = emp.id;
+                    option.textContent = emp.name;
+                    empSelect.appendChild(option);
+                }
+            });
+            
+            // Reset data when dropdown changes
+            loadEmployeeData();
+        }
+
+        // AUTO-FILL DATA: When an employee is selected, check their boxes!
+        function loadEmployeeData() {
+            const empId = document.getElementById('empSelect').value;
+            
+            // 1. Wipe the slate clean first
+            checkAll(false);
+            document.getElementById('paidLeavesInput').value = 0;
+
+            // 2. If the employee has memory saved, fill it in!
+            if (empId && databaseMemory[empId]) {
+                document.getElementById('paidLeavesInput').value = databaseMemory[empId].paid_leaves;
+                
+                databaseMemory[empId].present_days.forEach(day => {
+                    const checkbox = document.getElementById('checkbox_' + day);
+                    if (checkbox) {
+                        checkbox.checked = true;
+                    }
+                });
+            }
+        }
+
+        function checkAll(status) {
+            document.querySelectorAll('.day-checkbox').forEach(cb => {
+                cb.checked = status;
+            });
+        }
+
+        window.onload = filterEmployees;
+    </script>
+</body>
+</html>

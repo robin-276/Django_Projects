@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Leaves | Faculty Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'); 
+        body { font-family: 'Poppins', sans-serif; background-color: #f5f3ff; } 
+        .hide-scroll::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-purple-700 text-white flex flex-col rounded-r-[30px] my-4 shadow-xl z-20 relative">
+        <div class="flex items-center justify-center h-28 border-b border-purple-600/50">
+            <div class="bg-white/20 p-4 rounded-2xl backdrop-blur-sm"><i class="fa-solid fa-chalkboard-user text-3xl"></i></div>
+        </div>
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto hide-scroll">
+            <a href="{% url 'teacher_home' %}" class="flex items-center gap-4 px-4 py-3 text-purple-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-table-columns w-5"></i> Dashboard</a>
+            <a href="{% url 'teacher_students' %}" class="flex items-center gap-4 px-4 py-3 text-purple-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-users w-5"></i> My Students</a>
+            <a href="{% url 'stud_attendance' %}" class="flex items-center gap-4 px-4 py-3 text-purple-100 hover:bg-white/10 rounded-xl font-medium transition-all"><i class="fa-solid fa-clipboard-check w-5"></i> Attendance</a>
+            <a href="{% url 'manage_student_leaves' %}" class="flex items-center gap-4 px-4 py-3 bg-white/20 text-white rounded-xl font-medium transition-all"><i class="fa-solid fa-envelope-open-text w-5"></i> Leave Requests</a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full pl-8 pr-8 py-6 overflow-y-auto hide-scroll">
+        <header class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-800">Student Leave Management</h1>
+            <div class="flex items-center gap-3 bg-white py-2 px-3 rounded-2xl shadow-sm">
+                <img src="https://ui-avatars.com/api/?name={{ profile.user.first_name }}+{{ profile.user.last_name }}&background=f3e8ff&color=7e22ce" class="w-10 h-10 rounded-full">
+                <div class="text-sm">
+                    <p class="font-bold text-gray-800">Prof. {{ profile.user.first_name }} {{ profile.user.last_name }}</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 gap-6 max-w-5xl">
+            
+            <h2 class="text-lg font-bold text-gray-800 mt-2"><i class="fa-solid fa-bell text-orange-500 mr-2"></i> Action Required (Pending)</h2>
+            
+            {% for leave in leaves %}
+                {% if leave.status == 'Pending' %}
+                <div class="bg-white p-6 rounded-[24px] shadow-sm border-l-4 border-orange-400 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                    <div class="flex items-start gap-4">
+                        <img src="https://ui-avatars.com/api/?name={{ leave.student.user.first_name }}+{{ leave.student.user.last_name }}&background=fff7ed&color=ea580c" class="w-12 h-12 rounded-full">
+                        <div>
+                            <h3 class="font-bold text-gray-800">{{ leave.student.user.first_name }} {{ leave.student.user.last_name }}</h3>
+                            <p class="text-sm text-gray-600 mt-1"><i class="fa-solid fa-calendar-day text-gray-400 mr-1"></i> <b>{{ leave.from_date }}</b> to <b>{{ leave.to_date }}</b></p>
+                            <p class="text-sm text-gray-600 mt-2 bg-gray-50 p-3 rounded-xl border border-gray-100 italic">"{{ leave.reason }}"</p>
+                        </div>
+                    </div>
+                    
+                    <form method="POST" class="flex gap-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="leave_id" value="{{ leave.id }}">
+                        
+                        <button type="submit" name="action" value="Approve" class="px-6 py-2.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white rounded-xl font-bold transition-colors border border-emerald-200 shadow-sm">
+                            <i class="fa-solid fa-check mr-2"></i> Approve
+                        </button>
+                        <button type="submit" name="action" value="Reject" class="px-6 py-2.5 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-xl font-bold transition-colors border border-red-200 shadow-sm">
+                            <i class="fa-solid fa-xmark mr-2"></i> Reject
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            {% endfor %}
+
+            <h2 class="text-lg font-bold text-gray-800 mt-8"><i class="fa-solid fa-clock-rotate-left text-gray-400 mr-2"></i> Resolved History</h2>
+            <div class="bg-white rounded-[30px] p-8 shadow-sm border border-gray-100">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-gray-400 text-xs uppercase tracking-wider border-b border-gray-100">
+                            <th class="pb-4 font-semibold">Student Name</th>
+                            <th class="pb-4 font-semibold">Date Range</th>
+                            <th class="pb-4 font-semibold text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for leave in leaves %}
+                            {% if leave.status != 'Pending' %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="py-4 font-bold text-gray-800 text-sm">{{ leave.student.user.first_name }} {{ leave.student.user.last_name }}</td>
+                                <td class="py-4 text-xs text-gray-600">{{ leave.from_date }} to {{ leave.to_date }}</td>
+                                <td class="py-4 text-right">
+                                    {% if leave.status == 'Approved' %}
+                                        <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-lg text-xs font-bold border border-emerald-200">Approved</span>
+                                    {% else %}
+                                        <span class="px-3 py-1 bg-red-50 text-red-500 rounded-lg text-xs font-bold border border-red-200">Rejected</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

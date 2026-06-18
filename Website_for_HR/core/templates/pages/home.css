@@ -1,0 +1,35 @@
+body {
+    background: linear-gradient(135deg, #eef2f3 0%, #8e9eab 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.welcome-card {
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    border: none;
+}
+
+.brand-icon {
+    font-size: 3.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.custom-btn {
+    font-size: 1.05rem;
+    font-weight: 500;
+    padding: 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-primary.custom-btn:hover {
+    background-color: #0b5ed7;
+    transform: translateY(-2px);
+}
+
+.btn-outline-secondary.custom-btn:hover {
+    background-color: #f8f9fa;
+    color: #212529;
+    transform: translateY(-2px);
+}

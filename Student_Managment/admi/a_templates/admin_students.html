@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Directory | Admin Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-slate-800 text-white flex flex-col rounded-r-[30px] my-4 shadow-xl z-20 relative">
+        <div class="flex items-center justify-center h-28 border-b border-slate-700">
+            <div class="bg-slate-700/50 p-4 rounded-2xl backdrop-blur-sm">
+                <i class="fa-solid fa-shield-halved text-3xl text-indigo-400"></i>
+            </div>
+        </div>
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto hide-scroll">
+            <a href="{% url 'admin_home' %}" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all"><i class="fa-solid fa-table-columns w-5"></i> Dashboard</a>
+            <a href="{% url 'admin_students' %}" class="flex items-center gap-4 px-4 py-3 bg-indigo-600 text-white rounded-xl font-medium transition-all"><i class="fa-solid fa-user-graduate w-5"></i> Students</a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all"><i class="fa-solid fa-chalkboard-user w-5"></i> Teachers</a>
+            <a href="#" class="flex items-center gap-4 px-4 py-3 text-slate-300 hover:bg-slate-700 rounded-xl font-medium transition-all"><i class="fa-solid fa-indian-rupee-sign w-5"></i> Payments</a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full pl-8 pr-8 py-6 overflow-y-auto hide-scroll">
+        <header class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-800">Master Student Directory</h1>
+            <div class="flex items-center gap-3 bg-white py-2 px-3 rounded-2xl shadow-sm border border-gray-100">
+                <img src="https://ui-avatars.com/api/?name={{ profile.user.first_name }}+{{ profile.user.last_name }}&background=4f46e5&color=fff" class="w-10 h-10 rounded-full">
+                <div class="text-sm">
+                    <p class="font-bold text-gray-800">{{ profile.user.first_name }} {{ profile.user.last_name }}</p>
+                    <p class="text-xs text-indigo-600 font-bold">{{ profile.role }}</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="bg-white rounded-[30px] p-8 shadow-sm border border-gray-100">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-lg font-bold text-gray-800">Registered Students ({{ students|length }})</h2>
+                <div class="relative w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" placeholder="Search by name or ID..." class="w-full pl-12 pr-4 py-2 bg-gray-50 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-gray-100">
+                            <th class="pb-4 font-semibold">Student Profile</th>
+                            <th class="pb-4 font-semibold">Course Details</th>
+                            <th class="pb-4 font-semibold">Contact</th>
+                            <th class="pb-4 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for student in students %}
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-4 flex items-center gap-3">
+                                {% if student.profile_pic %}<img src="{{ student.profile_pic.url }}" class="w-10 h-10 rounded-full object-cover">
+                                {% else %}<img src="https://ui-avatars.com/api/?name={{ student.user.first_name }}+{{ student.user.last_name }}&background=e0e7ff&color=4f46e5" class="w-10 h-10 rounded-full">{% endif %}
+                                <div>
+                                    <p class="font-bold text-gray-800 text-sm">{{ student.user.first_name }} {{ student.user.last_name }}</p>
+                                    <p class="text-xs text-slate-500">{{ student.student_id }}</p>
+                                </div>
+                            </td>
+                            <td class="py-4">
+                                <p class="text-sm text-gray-800 font-medium">{{ student.course_name }}</p>
+                                <p class="text-xs text-slate-500">Batch: {{ student.admission_year }}</p>
+                            </td>
+                            <td class="py-4">
+                                <p class="text-sm text-gray-600"><i class="fa-solid fa-envelope w-4 text-slate-400"></i> {{ student.user.email }}</p>
+                                <p class="text-xs text-slate-500"><i class="fa-solid fa-phone w-4 text-slate-400"></i> {{ student.mobile_number }}</p>
+                            </td>
+                            <td class="py-4 text-right">
+                                <a href="{% url 'admin_student_detail' student.id %}" class="px-4 py-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white rounded-lg text-xs font-bold transition-colors inline-block">View Profile</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-8 text-slate-400 text-sm">No students registered in the system yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

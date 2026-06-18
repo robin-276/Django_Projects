@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HRMS - Payroll</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        .wrapper { display: flex; width: 100%; min-height: 100vh; background-color: #f4f7f6;}
+        #sidebar { min-width: 250px; background: #2c3e50; color: #fff; }
+        #sidebar .sidebar-header { padding: 20px; background: #1a252f; text-align: center; }
+        #sidebar ul li a { padding: 12px 20px; display: block; color: rgba(255,255,255,0.8); text-decoration: none; }
+        #sidebar ul li a:hover { background: #34495e; color: #fff; border-left: 4px solid #3498db; }
+        .main-content { flex-grow: 1; padding: 30px; }
+        .summary-card { border-left: 5px solid; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header"><h4 class="mb-0 fw-bold"><i class="bi bi-shield-lock"></i> HRMS Portal</h4></div>
+            <ul class="list-unstyled">
+                <li><a href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
+                <li><a href="{% url 'department_list' %}"><i class="bi bi-building"></i> Company Structure</a></li>
+                <li><a href="{% url 'employee_list' %}"><i class="bi bi-people-fill"></i> Employees</a></li>
+                <li><a href="{% url 'mark_attendance' %}"><i class="bi bi-calendar-check"></i> Mark Attendance</a></li>
+                <li><a href="{% url 'leave_list' %}"><i class="bi bi-calendar2-x"></i> Leave Requests</a></li>
+                <li><a href="{% url 'payroll_list' %}" style="background: #34495e; border-left: 4px solid #3498db;"><i class="bi bi-wallet2"></i> Payroll Processing</a></li>
+            </ul>
+        </nav>
+
+        <div class="main-content">
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <h2 class="fw-bold mb-4">Payroll Processing <span class="badge bg-dark fs-6">{{ month_name }}</span></h2>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 summary-card" style="border-left-color: #0d6efd;">
+                        <div class="card-body">
+                            <h6 class="text-muted fw-bold mb-1">TOTAL EST. PAYROLL COST</h6>
+                            <h3 class="fw-bold text-primary mb-0">${{ total_cost }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 summary-card" style="border-left-color: #198754;">
+                        <div class="card-body">
+                            <h6 class="text-muted fw-bold mb-1">EMPLOYEES PAID</h6>
+                            <h3 class="fw-bold text-success mb-0">{{ paid_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 summary-card" style="border-left-color: #dc3545;">
+                        <div class="card-body">
+                            <h6 class="text-muted fw-bold mb-1">PENDING PAYMENTS</h6>
+                            <h3 class="fw-bold text-danger mb-0">{{ pending_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Employee</th>
+                                <th>Base Salary</th>
+                                <th>Present + Paid Leave</th>
+                                <th>Working Hours</th>
+                                <th>Net Pay</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in payroll_data %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ data.record.employee.full_name }}</td>
+                                <td>${{ data.record.basic_salary }}</td>
+                                <td>{{ data.record.days_worked }} + {{ data.record.paid_leaves }} days</td>
+                                <td>{{ data.working_hours }} hrs</td>
+                                <td class="fw-bold text-success">${{ data.record.net_pay }}</td>
+                                <td>
+                                    {% if data.record.is_paid %}
+                                        <span class="badge bg-success">Paid</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not data.record.is_paid %}
+                                    <form method="POST" action="{% url 'payroll_list' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="payroll_id" value="{{ data.record.id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-cash-coin"></i> Process Pay</button>
+                                    </form>
+                                    {% else %}
+                                        <button class="btn btn-sm btn-secondary" disabled><i class="bi bi-check2-all"></i> Completed</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="7" class="text-center py-4 text-muted">No employees found to process.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
