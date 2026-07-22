@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Churn Prediction</title>
+    <style>
+        /* Netflix Theme Colors & Core Setup */
+        :root {
+            --netflix-red: #E50914;
+            --netflix-red-hover: #b20710;
+            --dark-bg: #141414;
+            --light-text: #ffffff;
+            --gray-text: #b3b3b3;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* Navigation Bar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 5%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            color: var(--netflix-red);
+            font-size: 28px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn {
+            background-color: rgba(0,0,0,0.6);
+            color: var(--light-text);
+            border: 1px solid var(--gray-text);
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--light-text);
+            color: var(--dark-bg);
+        }
+
+        /* Hero Landing Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 10%;
+            background: radial-gradient(circle at center, #2b2b2b 0%, #141414 70%);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--gray-text);
+            margin-bottom: 40px;
+            max-width: 700px;
+        }
+
+        .start-btn {
+            background-color: var(--netflix-red);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 15px 40px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.3s ease, transform 0.2s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .start-btn:hover {
+            background-color: var(--netflix-red-hover);
+            transform: scale(1.05);
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 80px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: none; 
+        }
+
+        .about-section.active {
+            display: block;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .about-container {
+            background-color: rgba(34, 34, 34, 0.8);
+            padding: 50px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+        }
+
+        .about-container h2 {
+            color: var(--netflix-red);
+            margin-bottom: 20px;
+            font-size: 2rem;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+        }
+
+        .about-container p, .about-container li {
+            color: var(--gray-text);
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+        }
+
+        .about-container ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* --- DESKTOP HORIZONTAL LAYOUTS --- */
+        
+        /* 1. Top Section Grid (About & Objective side-by-side) */
+        .top-info-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Mobile default */
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        /* 2. Steps Grid (3 columns for steps) */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Mobile default */
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        /* Individual Step Cards */
+        .step-card {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--netflix-red);
+        }
+
+        .step-card h3 {
+            color: #fff;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--netflix-red);
+            padding-left: 10px;
+        }
+
+        /* Media Queries for Desktop layout */
+        @media (min-width: 900px) {
+            .top-info-grid {
+                grid-template-columns: 1fr 1fr; /* 2 columns on desktop */
+                gap: 50px;
+            }
+            .steps-grid {
+                grid-template-columns: repeat(3, 1fr); /* 3 columns on desktop */
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">NetPredict</div>
+        <button class="nav-btn" onclick="toggleAbout()">About Project</button>
+    </header>
+
+    <div class="hero">
+        <h1>🎬 Netflix Customer Churn Prediction</h1>
+        <p>An intelligent system powered by Machine Learning and Artificial Neural Networks (ANN) to analyze account details, evaluate usage behavior, and predict subscription retention.</p>
+        
+        <a href="{% url 'model_page' %}" class="start-btn">
+            Start Prediction 
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                <path d="M5 3l14 9-14 9V3z"/>
+            </svg>
+        </a>
+    </div>
+
+    <div class="about-section" id="aboutSection">
+        <div class="about-container">
+            
+            <div class="top-info-grid">
+                <div>
+                    <h2>📖 About the Dataset</h2>
+                    <p>The Netflix Customer Churn dataset contains information about 50,000 Netflix customers. Each record represents a single customer and includes details such as age, subscription type, account information, monthly payment, watch time, devices used, and other customer-related features.</p>
+                    <p>The dataset also includes a target column called <strong>churned</strong>, which indicates whether a customer has cancelled their Netflix subscription or is still an active subscriber.</p>
+                    <p>By analyzing customer behavior, companies can identify customers who are likely to leave and take preventive actions such as offering discounts, personalized recommendations, or special promotions to improve customer retention.</p>
+                </div>
+                <div>
+                    <h2>🎯 Project Objective</h2>
+                    <p>The main goal of this project is to build an intelligent system that can predict whether a Netflix customer is likely to churn or not based on their account details and usage behavior.</p>
+                    <p>Instead of waiting until a customer cancels their subscription, the model helps identify high-risk customers in advance. This allows businesses to make better decisions, improve customer satisfaction, and reduce customer loss.</p>
+                </div>
+            </div>
+
+            <h2>⚙️ How This Project Works</h2>
+            <p>This project follows the complete Data Science workflow, starting from raw data and ending with customer churn prediction.</p>
+            
+            <div class="steps-grid">
+                <div class="step-card">
+                    <h3>Step 1 – Data Understanding</h3>
+                    <p>The dataset is first explored to understand its structure, features, and target variable. This helps identify useful information and any potential issues before building the model.</p>
+                </div>
+
+                <div class="step-card">
+                    <h3>Step 2 – Data Preprocessing</h3>
+                    <p>The data is cleaned and prepared for machine learning by handling unnecessary columns, selecting useful features, and scaling numerical values. Proper preprocessing ensures that the models can learn from the data more effectively.</p>
+                </div>
+
+                <div class="step-card">
+                    <h3>Step 3 – Splitting the Dataset</h3>
+                    <p>The processed data is divided into training and testing datasets.</p>
+                    <ul>
+                        <li><strong>Training Data:</strong> Teaches the model.</li>
+                        <li><strong>Testing Data:</strong> Evaluates performance on unseen data.</li>
+                    </ul>
+                </div>
+
+                <div class="step-card">
+                    <h3>Step 4 – Machine Learning Models</h3>
+                    <p>Several classification algorithms are trained and compared, including Decision Tree, K-Nearest Neighbors (KNN), Naive Bayes, Support Vector Machine (SVM), AdaBoost, and Random Forest.</p>
+                </div>
+
+                <div class="step-card">
+                    <h3>Step 5 – Deep Learning (ANN)</h3>
+                    <p>An Artificial Neural Network (ANN) is developed to learn complex patterns through interconnected neurons using ReLU activation, outputting probability via a Sigmoid function.</p>
+                </div>
+
+                <div class="step-card">
+                    <h3>Step 6 – Model Evaluation</h3>
+                    <p>Models are evaluated using metrics like Accuracy and Loss. Their performances are compared to determine how effectively each predicts churn for new customers.</p>
+                </div>
+            </div>
+
+            <h2>💡 What This Project Achieves</h2>
+            <p>By the end of this project, we have a predictive system that can estimate whether a customer is likely to cancel their Netflix subscription.</p>
+            <p>Instead of simply predicting "Churn" or "No Churn", the ANN also provides the probability of churn. For example, a prediction of 82% means the model believes there is an 82% chance that the customer will churn, while a prediction of 3% indicates a very low likelihood of churn.</p>
+            <p>Overall, this project demonstrates how both Machine Learning and Deep Learning can be applied to solve a real-world business problem by transforming customer data into meaningful insights and actionable predictions.</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleAbout() {
+            const aboutSection = document.getElementById('aboutSection');
+            
+            if (aboutSection.classList.contains('active')) {
+                aboutSection.classList.remove('active');
+                setTimeout(() => { aboutSection.style.display = 'none'; }, 300);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                aboutSection.style.display = 'block';
+                setTimeout(() => {
+                    aboutSection.classList.add('active');
+                    aboutSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 10);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Engine Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+        
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900 h-screen flex flex-col font-sans antialiased overflow-hidden">
+    
+    <div id="error-toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-8 py-5 rounded-2xl shadow-2xl z-50 transition-all duration-300 translate-y-[-150%] opacity-0 flex items-center gap-4 max-w-lg w-11/12">
+        <svg class="w-7 h-7 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        <div>
+            <h4 class="font-bold text-lg">System Connection Refused</h4>
+            <p id="error-message" class="text-sm opacity-90 mt-0.5">Service is currently offline.</p>
+        </div>
+    </div>
+
+    <header class="bg-white px-8 py-4 border-b border-gray-200 flex justify-between items-center z-10 flex-shrink-0 h-20 shadow-sm">
+        <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center shadow-md">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 21l8.904-4.473L21 9l-3.382-3.382-7.805 10.286zm0 0L5.904 10.9M3 3h.01M6 6h.01M9 9h.01M12 12h.01"></path>
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-2xl font-black tracking-tight text-gray-900">Gemma Matrix Terminal</h2>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                    <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                    <span class="text-xs text-gray-400 font-bold tracking-wider uppercase">Active Computational Node</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-6 items-center">
+            <button onclick="clearChat()" class="text-base font-bold text-gray-400 hover:text-red-600 transition-colors">
+                Clear Workspace
+            </button>
+            <a href="/" class="text-base font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl transition-all shadow-sm">
+                Return Home
+            </a>
+        </div>
+    </header>
+
+    <div class="flex-1 w-full max-w-5xl mx-auto flex flex-col p-6 gap-6 overflow-hidden">
+        
+        <main id="chat-container" class="flex-1 bg-white rounded-3xl border border-gray-200 shadow-sm overflow-y-auto p-6 sm:p-10 flex flex-col gap-8 relative">
+        </main>
+
+        <footer class="flex-shrink-0 bg-white rounded-3xl border border-gray-200 shadow-sm p-3">
+            <form id="chat-form" class="flex items-center gap-3" onsubmit="sendMessage(event)">
+                <input 
+                    type="text" 
+                    id="user-input" 
+                    placeholder="Inquire or compose a code routine schema..." 
+                    class="flex-1 bg-transparent text-gray-900 text-xl px-5 py-3 focus:outline-none placeholder-gray-400 font-medium"
+                    required
+                    autocomplete="off"
+                >
+                <button type="submit" id="send-btn" class="bg-black hover:bg-gray-800 text-white rounded-xl px-9 py-4 font-bold text-xl transition-all flex items-center gap-2 flex-shrink-0 shadow-md">
+                    <span>Send</span>
+                </button>
+            </form>
+        </footer>
+
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const errorToast = document.getElementById('error-toast');
+        const errorMessage = document.getElementById('error-message');
+
+        let chatHistory = JSON.parse(localStorage.getItem('chat_history')) || [];
+
+        function showError(msg) {
+            errorMessage.innerText = msg;
+            errorToast.classList.remove('translate-y-[-150%]', 'opacity-0');
+            errorToast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                errorToast.classList.remove('translate-y-0', 'opacity-100');
+                errorToast.classList.add('translate-y-[-150%]', 'opacity-0');
+            }, 6000);
+        }
+
+        function renderChat() {
+            chatContainer.innerHTML = '';
+            
+            if (chatHistory.length === 0) {
+                chatContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center opacity-60 fade-in select-none max-w-xl mx-auto space-y-5 m-auto">
+                        <div class="w-20 h-20 rounded-2xl bg-gray-50 border border-gray-200/60 text-gray-400 flex items-center justify-center mb-2">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-4xl font-black text-gray-900 tracking-tight">Active Computational Engine</h2>
+                        <p class="text-xl text-gray-500 font-medium leading-relaxed">
+                            Input localized array blocks. Prompts will process with persistent cross-message conversational memory.
+                        </p>
+                    </div>`;
+                return;
+            }
+
+            chatHistory.forEach(msg => {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'fade-in flex w-full ' + (msg.role === 'user' ? 'justify-end' : 'justify-start');
+                
+                const innerBubble = document.createElement('div');
+                if (msg.role === 'user') {
+                    innerBubble.className = 'bg-gray-100 text-gray-900 font-bold px-8 py-5 rounded-[2.2rem] rounded-tr-sm max-w-[85%] sm:max-w-[75%] text-xl leading-relaxed border border-gray-200/50';
+                } else {
+                    innerBubble.className = 'bg-white text-gray-900 px-8 py-5 rounded-[2.2rem] rounded-tl-sm max-w-[85%] sm:max-w-[75%] text-xl leading-relaxed border border-gray-200/80 shadow-sm';
+                }
+                
+                innerBubble.innerHTML = msg.content.replace(/\n/g, '<br>');
+                msgDiv.appendChild(innerBubble);
+                chatContainer.appendChild(msgDiv);
+            });
+            
+            const scrollAnchor = document.createElement('div');
+            scrollAnchor.className = 'h-4 w-full flex-shrink-0'; 
+            chatContainer.appendChild(scrollAnchor);
+
+            setTimeout(() => {
+                scrollAnchor.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 100);
+        }
+
+        async function sendMessage(event) {
+            event.preventDefault(); 
+            
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            // 1. Add real user message
+            chatHistory.push({ role: 'user', content: text });
+            userInput.value = '';
+            
+            // 2. Add fake "Thinking..." bubble
+            chatHistory.push({ role: 'assistant', content: '<span class="animate-pulse text-gray-500">Thinking...</span>' });
+            renderChat();
+            
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = `<svg class="animate-spin h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+
+            try {
+                // Send everything EXCEPT the fake bubble to the backend
+                const historyToSend = chatHistory.slice(0, -1);
+                
+                const response = await fetch('/chat/api/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ history: historyToSend })
+                });
+                
+                const data = await response.json();
+                
+                // Remove the fake bubble
+                chatHistory.pop(); 
+                
+                if (data.status === 'success') {
+                    chatHistory.push({ role: 'assistant', content: data.reply });
+                    localStorage.setItem('chat_history', JSON.stringify(chatHistory));
+                } else {
+                    showError("Computational Error: " + data.message);
+                }
+            } catch (err) {
+                chatHistory.pop(); // Remove the fake bubble on error
+                showError("Read Timeout / Service Offline. Verify your backend is running.");
+            }
+
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<span>Send</span>';
+            renderChat();
+        }
+
+        function clearChat() {
+            localStorage.removeItem('chat_history');
+            chatHistory = [];
+            renderChat();
+        }
+
+        // Initialize on load
+        renderChat();
+    </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Maintenance Edge AI</title>
+    <style>
+        body {
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            background: linear-gradient(-45deg, #ff0055, #0044ff, #ff00cc, #8800ff);
+            background-size: 400% 400%;
+            animation: gradientAnimation 12s ease infinite;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            text-align: center; background: rgba(0, 0, 0, 0.4);
+            padding: 60px; border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 { font-size: 2.8rem; margin-bottom: 40px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+
+        .start-btn {
+            padding: 15px 50px; font-size: 1.5rem; font-weight: bold;
+            color: white; background-color: transparent; border: 2px solid white;
+            border-radius: 30px; cursor: pointer; transition: all 0.3s ease;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+        .start-btn:hover { background-color: white; color: #0044ff; transform: scale(1.05); }
+
+        /* The Loading Overlay */
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.9); z-index: 9999;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .spinner {
+            width: 80px; height: 80px; border: 8px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00ff88; border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: #00ff88; font-size: 2.5rem; letter-spacing: 3px; }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <h2 class="loading-text">TRAINING AI PIPELINE...</h2>
+        <p style="color:#aaa; font-size:1.5rem;">Fitting LightGBM parameters. Please wait.</p>
+    </div>
+
+    <div class="container">
+        <h1>IoT Predictive Maintenance</h1>
+        
+        <a href="{% url 'train_and_dashboard' %}" onclick="showLoading()">
+            <button class="start-btn">Start System</button>
+        </a>
+    </div>
+
+    <script>
+        function showLoading() {
+            document.getElementById("loadingOverlay").style.display = "flex";
+        }
+    </script>
+</body>
+</html>

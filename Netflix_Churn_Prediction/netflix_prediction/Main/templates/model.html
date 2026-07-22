@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Predictor Form</title>
+    <style>
+        :root {
+            --netflix-red: #E50914;
+            --netflix-red-hover: #b20710;
+            --dark-bg: #141414;
+            --light-text: #ffffff;
+            --gray-bg: #2b2b2b;
+            --input-bg: #333333;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Helvetica Neue', Arial, sans-serif; }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            padding: 40px 5%;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.75);
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+
+        h2 { text-align: center; margin-bottom: 20px; font-size: 2.5rem; color: var(--netflix-red); }
+
+        /* Auto-Fill Buttons */
+        .test-buttons { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
+        .test-btn { background-color: #444; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .test-btn:hover { background-color: #666; }
+
+        /* Form Grid Layout */
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-group { display: flex; flex-direction: column; }
+
+        label { margin-bottom: 5px; font-size: 0.95rem; color: #ccc; }
+
+        input, select {
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #555;
+            background-color: var(--input-bg);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus, select:focus { border-color: var(--netflix-red); }
+
+        /* Full width for the button */
+        .submit-btn-container {
+            grid-column: span 2;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        button[type="submit"] {
+            background-color: var(--netflix-red);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button[type="submit"]:hover { background-color: var(--netflix-red-hover); }
+
+        /* Error Box Styling */
+        .error-box { 
+            grid-column: span 2; 
+            background-color: #ffcc00; 
+            color: #000; 
+            padding: 20px; 
+            font-size: 1.2rem; 
+            font-weight: bold; 
+            border-radius: 8px; 
+            text-align: center; 
+            border: 3px solid #ccaa00; 
+            margin-bottom: 10px; 
+        }
+
+       /* 2x LARGER Prediction Result Box */
+        .result-box {
+            grid-column: span 2;
+            padding: 40px !important;
+            text-align: center;
+            font-size: 2.2rem !important;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        /* Strong RED Glow Effect */
+        .churn-yes { 
+            background-color: rgba(229, 9, 20, 0.15); 
+            border: 3px solid #ff3333; 
+            color: #ff4d4d; 
+            box-shadow: 0 0 35px rgba(229, 9, 20, 0.7); 
+            text-shadow: 0 0 10px rgba(255, 77, 77, 0.4);
+        }
+
+        /* Strong GREEN Glow Effect */
+        .churn-no { 
+            background-color: rgba(46, 204, 113, 0.15); 
+            border: 3px solid #2ecc71; 
+            color: #2ecc71; 
+            box-shadow: 0 0 35px rgba(46, 204, 113, 0.7); 
+            text-shadow: 0 0 10px rgba(46, 204, 113, 0.4);
+        }
+
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            form { grid-template-columns: 1fr; }
+            .submit-btn-container, .result-box, .error-box { grid-column: span 1; }
+            .test-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Customer Data Input</h2>
+        
+        <div class="test-buttons">
+            <button class="test-btn" type="button" onclick="fillChurnUser()">Auto-Fill: High Churn Risk 📉</button>
+            <button class="test-btn" type="button" onclick="fillSafeUser()">Auto-Fill: Safe User 📈</button>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            {% if error_message %}
+                <div class="error-box">
+                    ⚠️ {{ error_message }}
+                </div>
+            {% endif %}
+
+            <div class="input-group">
+                <label>Age</label>
+                <input type="number" name="age" id="dummy_age" required placeholder="e.g. 35">
+            </div>
+
+            <div class="input-group">
+                <label>Gender</label>
+                <select name="gender" id="dummy_gender">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Country</label>
+                <select name="country" id="dummy_country">
+                    <option value="USA">USA</option>
+                    <option value="UK">UK</option>
+                    <option value="Germany">Germany</option>
+                    <option value="Japan">Japan</option>
+                    <option value="Brazil">Brazil</option>
+                    <option value="India">India</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Account Age (Months)</label>
+                <input type="number" name="account_age_months" id="dummy_acct_age" required placeholder="e.g. 24">
+            </div>
+
+            <div class="input-group">
+                <label>Subscription Type</label>
+                <select name="subscription_type" id="dummy_sub">
+                    <option value="Basic">Basic</option>
+                    <option value="Standard">Standard</option>
+                    <option value="Premium">Premium</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Monthly Fee ($)</label>
+                <input type="number" step="0.01" name="monthly_fee" id="dummy_fee" required placeholder="e.g. 15.99">
+            </div>
+
+            <div class="input-group">
+                <label>Payment Method</label>
+                <select name="payment_method" id="dummy_pay">
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="PayPal">PayPal</option>
+                    <option value="UPI">UPI</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Primary Device</label>
+                <select name="primary_device" id="dummy_device">
+                    <option value="Smart TV">Smart TV</option>
+                    <option value="Laptop">Laptop</option>
+                    <option value="Tablet">Tablet</option>
+                    <option value="Mobile">Mobile</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Devices Used (Count)</label>
+                <input type="number" name="devices_used" id="dummy_devices_used" required placeholder="e.g. 3">
+            </div>
+
+            <div class="input-group">
+                <label>Favorite Genre</label>
+                <select name="favorite_genre" id="genre">
+                    <option value="Drama">Drama</option>
+                    <option value="Comedy">Comedy</option>
+                    <option value="Documentary">Documentary</option>
+                    <option value="Thriller">Thriller</option>
+                    <option value="Action">Action</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Avg Watch Time (Minutes)</label>
+                <input type="number" name="avg_watch_time_minutes" id="watch_time" required placeholder="e.g. 120">
+            </div>
+
+            <div class="input-group">
+                <label>Watch Sessions Per Week</label>
+                <input type="number" name="watch_sessions_per_week" id="sessions" required placeholder="e.g. 14">
+            </div>
+
+            <div class="input-group">
+                <label>Binge Watch Sessions</label>
+                <input type="number" name="binge_watch_sessions" id="binge" required placeholder="e.g. 2">
+            </div>
+
+            <div class="input-group">
+                <label>Completion Rate (%)</label>
+                <input type="number" step="0.01" name="completion_rate" id="completion" required placeholder="e.g. 85.5">
+            </div>
+
+            <div class="input-group">
+                <label>Rating Given</label>
+                <input type="number" step="0.1" name="rating_given" id="rating" required placeholder="e.g. 4.5">
+            </div>
+
+            <div class="input-group">
+                <label>Content Interactions</label>
+                <input type="number" name="content_interactions" id="interactions" required placeholder="e.g. 40">
+            </div>
+
+            <div class="input-group">
+                <label>Recommendation Click Rate (%)</label>
+                <input type="number" step="0.01" name="recommendation_click_rate" id="clicks" required placeholder="e.g. 20.5">
+            </div>
+
+            <div class="input-group">
+                <label>Days Since Last Login</label>
+                <input type="number" name="days_since_last_login" id="login" required placeholder="e.g. 5">
+            </div>
+
+            <div class="submit-btn-container">
+                <button type="submit">Predict Churn Risk</button>
+            </div>
+
+            {% if results %}
+                <div style="grid-column: span 2; margin-top: 30px; display: flex; flex-direction: column; gap: 20px;">
+                    
+                    <div class="result-box {% if results.ml_churned %}churn-yes{% else %}churn-no{% endif %}">
+                        <span style="font-size: 1.2rem; color: #ccc; display: block; margin-bottom: 10px;">🤖 Machine Learning (Random Forest):</span>
+                        {{ results.ml_text }}
+                    </div>
+
+                    <div class="result-box {% if results.ann_churned %}churn-yes{% else %}churn-no{% endif %}">
+                        <span style="font-size: 1.2rem; color: #ccc; display: block; margin-bottom: 10px;">🧠 Deep Learning (ANN):</span>
+                        {{ results.ann_text }}
+                    </div>
+
+                </div>
+            {% endif %}
+            
+        </form>
+    </div>
+
+    <script>
+        function fillChurnUser() {
+            // Fill Dummy Details
+            document.getElementById('dummy_age').value = 24;
+            document.getElementById('dummy_acct_age').value = 4;
+            document.getElementById('dummy_fee').value = 15.99;
+            document.getElementById('dummy_devices_used').value = 1;
+            
+            // Fill Active Model Data
+            document.getElementById('genre').value = 'Documentary';
+            document.getElementById('watch_time').value = 25; 
+            document.getElementById('sessions').value = 1;    
+            document.getElementById('binge').value = 0;       
+            document.getElementById('completion').value = 20.5; 
+            document.getElementById('rating').value = 1.5;    
+            document.getElementById('interactions').value = 5; 
+            document.getElementById('clicks').value = 2.0;    
+            document.getElementById('login').value = 25;      
+        }
+
+        function fillSafeUser() {
+            // Fill Dummy Details
+            document.getElementById('dummy_age').value = 32;
+            document.getElementById('dummy_acct_age').value = 36;
+            document.getElementById('dummy_fee').value = 22.99;
+            document.getElementById('dummy_devices_used').value = 4;
+            
+            // Fill Active Model Data
+            document.getElementById('genre').value = 'Action';
+            document.getElementById('watch_time').value = 180; 
+            document.getElementById('sessions').value = 12;    
+            document.getElementById('binge').value = 4;        
+            document.getElementById('completion').value = 95.0;
+            document.getElementById('rating').value = 4.8;     
+            document.getElementById('interactions').value = 45; 
+            document.getElementById('clicks').value = 85.0;    
+            document.getElementById('login').value = 1;        
+        }
+    </script>
+</body>
+</html>
